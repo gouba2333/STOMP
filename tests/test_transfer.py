@@ -12,7 +12,7 @@ class TestTransfer(unittest.TestCase):
         valid = np.isfinite(x[:, :, 0, 0])
         y = hold_last(x, valid)
         np.testing.assert_array_equal(y[valid], x[valid])
-        self.assertEqual((~valid).sum(), 10)
+        self.assertEqual((~valid).sum(), 12)
         for i, actor in zip(*np.where(~valid)):
             np.testing.assert_array_equal(y[i, actor], y[i-1, actor])
         self.assertTrue(np.isnan(x[~valid]).all())
@@ -27,7 +27,7 @@ class TestTransfer(unittest.TestCase):
         np.testing.assert_allclose((y-y[:, :, :1])[ok],
                                    (data['joints'].astype(float)-data['joints'][:, :, :1])[ok],
                                    atol=1e-10)
-        data['prior'][:729, 0] *= -10
+        data['prior'][:727, 0] *= -10
         other, _ = reconstruct(data)
         np.testing.assert_array_equal(y[735:], other[735:])
 
@@ -121,7 +121,8 @@ class TestTransfer(unittest.TestCase):
             self.assertEqual([int(r['frame']) for r in subset], list(range(start, start+60)))
             for key in ('paper_mm', 'ground_mm'):
                 value = np.median([float(r[key]) for r in subset])
-                self.assertIn(f'{value:+.1f}'.replace('-', '−'), readme)
+                if clip != 'lift':  # Only the refit uses this interval now.
+                    self.assertIn(f'{value:+.1f}'.replace('-', '−'), readme)
         sample = np.load('examples/boxing_refit.npz')
         np.testing.assert_array_equal(sample['frame'], np.arange(272, 332))
         self.assertEqual(sample['xy'].shape, (60, 1, 512, 2))

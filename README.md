@@ -36,9 +36,15 @@ python -m stomp.demo boxing
 python -m stomp.demo badminton
 ```
 
-The default `paper` path recomputes depth refinement from cached support-aware fits, camera geometry and aligned priors. Tracking, SAM 3D Body inference and FlowHMR inference run upstream. The MP4s provide the synchronized source views. Both demos run at 30 Hz.
+The default `paper` path recomputes depth refinement from cached support-aware fits, camera geometry and aligned priors. SAM 3D Body and FlowHMR predictions are cached. The MP4s provide the synchronized source views. Both demos run at 30 Hz.
 
-Each run exports `outputs/<sport>_<variant>.npz` with world joints `[T,2,24,3]` in metres (z up), axis-angle poses `[T,2,24,3]` in radians, root offsets, validity flags and frame rate. In boxing, the renderer holds the last pose through two short gaps. The exported motion keeps all ten missing actor frames invalid and stores NaNs. Filter on `valid` before training.
+Each run exports `outputs/<sport>_<variant>.npz` with world joints `[T,2,24,3]` in metres (z up), axis-angle poses `[T,2,24,3]` in radians, root offsets, validity flags and frame rate. In boxing, the renderer holds the last pose through two short gaps. The exported motion keeps all twelve missing actor frames invalid and stores NaNs. Filter on `valid` before training.
+
+### Boxing tracking
+
+The [tracker](stomp/tracking.py) replays candidate selection and body checks from [cached observations](examples/boxing_tracking.npz). The demo reuses the existing body fits and recomputes paper depth on the retained segments. A classifier trained on the opposite half of the full round scores each detection as red, blue or other. An athlete needs a majority of votes. For consecutive frames, the tracker maximizes the sum of identity score, detection score and overlap between adjacent boxes (IoU).
+
+We reject a body if fewer than 10% of visible samples land on its mask or the opponent receives at least 60% of combined mask hits. If two poses differ by less than 10% of box height on average, we keep the stronger mask match and discard ties. We use runs of at least 10 frames at 30 Hz. Missing body fits stay invalid.
 
 ## Extension to known ground
 
@@ -53,18 +59,18 @@ A foot can remain stationary while hovering above the floor. Support constrains 
 Let $q_{tk}$ be the support weight of sole patch $k$ at frame $t$, and $h_{tk}$ its lowest vertex height relative to the floor, in metres. Each foot has a heel and a forefoot patch. With unit-threshold Huber loss $\rho$ and $[x]_+=\max(0,x)$, the [boxing fitter](stomp/surface.py) minimizes
 
 $$
-E = E_{\mathrm{visual+temporal}} + 0.06\,m\,E_{\mathrm{stance}} + \lambda_h E_h + \lambda_p E_p .
+E = E_{\mathrm{base}} + 0.06 \cdot m \cdot E_{\mathrm{stance}} + \lambda_h E_h + \lambda_p E_p .
 $$
 
 $$
-E_h = \frac{\sum_{t,k} q_{tk}\,\rho(h_{tk}/0.025)}{\max(1,\sum_{t,k}q_{tk})}
+E_h = \frac{\sum_{t,k} q_{tk} \cdot \rho(h_{tk}/0.025)}{\max(1,\sum_{t,k}q_{tk})}
 $$
 
 $$
 E_p = \frac{1}{T}\sum_t \rho\left(\frac{[-\min_k h_{tk}-0.005]_+}{0.015}\right).
 $$
 
-Support gates the height term. Penetration applies to every frame and allows 5 mm of tolerance.
+Here $E_{\mathrm{base}}$ collects the visual, pose, depth anchor and temporal terms. The stance multiplier $m$ (the `--multiplier` option) is 1 for the paper fit and 4 for the boxing extension, giving stance weights of 0.06 and 0.24. Support gates the height term. Penetration applies to every frame and allows 5 mm of tolerance.
 
 | Option | Boxing setting | Effect |
 | --- | ---: | --- |

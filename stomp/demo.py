@@ -39,11 +39,18 @@ def main():
     dest = args.out / f'{args.sport}_{args.variant}'
     with np.load(src.with_suffix('.npz')) as data:
         inputs = dict(data)
+        if args.sport == 'boxing':
+            from .tracking import replay
+            with np.load(src.with_name('boxing_tracking.npz')) as tracks:
+                keep = replay(tracks)
+            if not np.array_equal(keep, inputs['owner'] >= 0):
+                raise ValueError('Tracking changed. Refit the cached bodies before depth refinement.')
+            inputs['owner'][~keep] = -1
         if args.variant == 'ground':
             with np.load(src.with_name(f'{args.sport}_ground.npz')) as cached:
                 inputs['ground_joints'] = cached['joints']
         y, delta = reconstruct(inputs, args.variant == 'ground')
-        valid = data['owner'] >= 0
+        valid = inputs['owner'] >= 0
         fps = int(data['fps'])
     with np.load(src.with_name(f'{dest.name}_motion.npz')) as motion:
         pose = motion['pose']
