@@ -85,25 +85,16 @@ python -m stomp.tune --model /path/to/SMPL_NEUTRAL.pkl --height-weight 0.32 --ou
 
 In our CPU run, changing only the height weight reduced the median signed sole height from **+121.9 mm to +6.0 mm**. This small experiment uses a neutral shape and a local time window. The full videos below use the original fitted shapes and longer trajectories.
 
-## Where the ground helps
+### Where the ground helps
 
-**Left · STOMP** &nbsp;&nbsp; **Right · with ground constraints**
+Each clip shows **STOMP on the left** and **STOMP with ground constraints on the right**, with the same camera, scale and floor line.
 
-These selected two-second excerpts share the same frames, camera, scale and floor line. The values are medians of the lowest sole vertex across both feet over 60 frames. Positive means above the plane and negative means below it. Times are relative to each demo. [Per-frame measurements](assets/heights.csv)
+| Boxing · blue · 20.27–22.27 s | Badminton · near player · 11.77–13.77 s |
+| :---: | :---: |
+| ![Blue boxer shifting weight with less floor penetration](assets/sink.gif) | ![Badminton player planting a foot at court level](assets/landing.gif) |
+| **−123.0 → −7.8 mm** | **−30.7 → +0.5 mm** |
 
-**Boxing · red · 9.07–11.07 s** — The stance foot hovers above the ring. Median height changes from **+114.0 to +6.8 mm**.
-
-![Red boxer, same footwork with and without the visible gap above the floor](assets/lift.gif)
-
-**Boxing · blue · 20.27–22.27 s** — The feet cross below the floor as the boxer shifts weight. Median height changes from **−123.0 to −7.8 mm**.
-
-![Blue boxer, reduced floor penetration](assets/sink.gif)
-
-**Badminton · near player · 11.77–13.77 s** — The player plants a foot and pushes off. Median height changes from **−30.7 to +0.5 mm**.
-
-![Badminton player planting a foot at court level](assets/landing.gif)
-
-These comparisons show floor consistency in selected moments. They do not measure 3D pose accuracy against ground truth. The full pipelines also differ in initialization, fitting and cleanup. Only the small refit above isolates a single weight.
+Values show the [median height of the lowest sole vertex](assets/heights.csv) over 60 frames. Negative values indicate penetration. These clips illustrate ground contact. Overall pose accuracy requires separate evaluation. Only the refit above isolates a single weight.
 
 [Full boxing extension](previews/boxing_ground.mp4) · [Full badminton extension](previews/badminton_ground.mp4)
 
