@@ -7,11 +7,11 @@
 
 Both examples use a single broadcast camera. The recording plays on the left. On the right, a virtual camera moves around the two reconstructed athletes.
 
-**Boxing** · [Full 30 s reconstruction](previews/boxing_paper.mp4) · [Source clip](examples/boxing.mp4)
+**Boxing** · Full 30 s · [STOMP](previews/boxing_paper.mp4) · [With ground constraints](previews/boxing_ground.mp4) · [Source clip](examples/boxing.mp4)
 
 [![Boxing with the original STOMP depth solver](assets/boxing.gif)](previews/boxing_paper.mp4)
 
-**Badminton** · [Full 22.7 s rally](previews/badminton_paper.mp4) · [Source clip](examples/badminton.mp4)
+**Badminton** · Full 22.7 s · [STOMP](previews/badminton_paper.mp4) · [With ground constraints](previews/badminton_ground.mp4) · [Source clip](examples/badminton.mp4)
 
 [![Badminton with the original STOMP depth solver](assets/badminton.gif)](previews/badminton_paper.mp4)
 
